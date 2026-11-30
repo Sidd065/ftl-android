@@ -79,6 +79,15 @@ Long-press the app icon for settings: the magnifier, zoom, text size, vibration,
 game controller and graphics. That's also where you export and import saves (to
 keep a backup or move to another phone), save logs, and manage mods.
 
+The game's data file and its logs are in shared storage too, in
+`Android/data/dev.ftlport/files`: `Game Data/ftl.dat` and `Logs`. Other apps, a
+computer and adb can read them, and another `ftl.dat` (say one patched with
+ftlman on a PC) replaces the copy in `Game Data`: FTL uses it the next time it
+starts, and copies the game's own file out again when mods or an import change
+it. **Use the app's ftl.dat** in settings goes back, turning mods off if they
+were applied. A file manager shows that folder on Android 10 and older; on newer
+versions, use a computer or adb.
+
 ## Mods
 
 Mods made for FTL 1.6 on PC work, installed with

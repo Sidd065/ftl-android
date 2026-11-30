@@ -404,6 +404,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
             //noinspection ResultOfMethodCallIgnored
             cache.mkdirs();
             OldSaves.repair(this);
+            GameData.prepare(this);  // an ftl.dat replaced in Game Data, or one mods changed
             boolean crashed = Logs.crashedLastTime(this);
             Logs.clearCrashFlag(this);
             File mods = Mods.activeIndex(this);

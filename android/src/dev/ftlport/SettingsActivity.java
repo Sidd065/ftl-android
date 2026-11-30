@@ -56,6 +56,7 @@ public class SettingsActivity extends Activity {
     private SharedPreferences mPrefs;
     private Button mUndo;
     private TextView mModsDesc;
+    private TextView mDataInfo;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -134,6 +135,12 @@ public class SettingsActivity extends Activity {
         else if (Importer.isInstalled(this))
             text(R.string.set_files_ok, 14, 0xFF90A4AE);
         button(R.string.set_reimport, v -> confirmReimport());
+
+        section(R.string.set_data);
+        text(R.string.set_data_desc, 14, 0xFF90A4AE);
+        mDataInfo = text(0, 15, 0xFFECEFF1);
+        updateDataInfo();
+        button(R.string.set_data_reset, v -> confirmResetGameData());
 
         if (Updater.available()) {
             section(R.string.set_updates);
@@ -340,6 +347,33 @@ public class SettingsActivity extends Activity {
 
     private void toast(int msg) {
         Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+    }
+
+    // ------------------------------------------------------------------ game data
+    private void updateDataInfo() {
+        File f = GameData.file(this);
+        mDataInfo.setText(f.isFile()
+                ? getString(R.string.set_data_size,
+                        android.text.format.Formatter.formatShortFileSize(this, f.length()))
+                : getString(R.string.set_data_none));
+    }
+
+    private void confirmResetGameData() {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.set_data_reset)
+                .setMessage(R.string.set_data_reset_confirm)
+                .setPositiveButton(R.string.set_data_reset, (d, w) -> {
+                    AtomicReference<Boolean> restarted = new AtomicReference<>(false);
+                    background(() -> restarted.set(GameData.reset(this)), () -> {
+                        if (restarted.get()) restart();
+                        else {
+                            updateDataInfo();
+                            toast(R.string.set_data_reset_done);
+                        }
+                    });
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     // ------------------------------------------------------------------ game files

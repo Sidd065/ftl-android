@@ -484,8 +484,15 @@ final class Mods {
      */
     static void turnOff(Context ctx) {
         File vanilla = vanilla(ctx);
-        if (vanilla.isFile() && !vanilla.renameTo(dat(ctx)))
-            android.util.Log.e("FTLPort", "mods: couldn't restore ftl.dat");
+        if (vanilla.isFile()) {
+            // A copy, not a rename: the imported ftl.dat stays as the one that
+            // "Use the app's ftl.dat" in settings puts back.
+            try {
+                GameData.copy(vanilla, dat(ctx));
+            } catch (IOException e) {
+                android.util.Log.e("FTLPort", "mods: couldn't restore ftl.dat");
+            }
+        }
         deleteTree(buildDir(ctx));
         deleteTree(stageDir(ctx));
         markChanged(ctx);

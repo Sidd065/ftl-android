@@ -107,6 +107,22 @@ before running ftlman, so those mods install as they do with Slipstream.
 
 Mods for Hyperspace need an APK that carries Hyperspace (see below).
 
+## Game data and logs
+
+The game reads `files/game/ftl.dat`, but the copy in `Android/data/<pkg>/files/Game
+Data/ftl.dat` is the one players can reach from outside (the iOS version does
+the same with `Documents/Game Data`, where the Files app shows it). On every
+start `GameData.prepare` compares both files with the sizes and times kept in
+`files/game-data.txt`: a copy replaced from outside replaces the game's own
+(the file it had before stays as `ftl.dat.previous`), and a game file that mods
+or an import changed is copied out. Settings' **Use the app's ftl.dat** puts
+`ftl.dat.vanilla` back, turning mods off, so a broken copy can be undone.
+`Mods.turnOff` copies `ftl.dat.vanilla` instead of moving it, so it stays for
+that.
+
+Session logs are written to `Android/data/<pkg>/files/Logs` (`Logs.dir`), where
+they can be read while the game runs; logs from `files/logs` move there once.
+
 ## Hyperspace
 
 [Hyperspace](https://github.com/FTL-Hyperspace/FTL-Hyperspace) extends FTL by

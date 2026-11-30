@@ -25,16 +25,36 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * Logs players can send without adb. The native side writes each session's
- * log to files/logs (plat_android.c) and leaves a "crashed" marker when the
- * game crashes; Java crashes are written there too. Settings saves the lot
- * as one zip.
+ * log to Android/data/<pkg>/files/Logs (plat_android.c) and leaves a "crashed"
+ * marker when the game crashes; Java crashes are written there too, so other
+ * apps, a computer and adb can read them while the game runs. Settings saves
+ * the lot as one zip.
  */
 final class Logs {
     private static final int KEEP_JAVA_CRASHES = 5;
     private static boolean sInstalled;
 
     static File dir(Context ctx) {
-        return new File(ctx.getFilesDir(), "logs");
+        File ext = ctx.getExternalFilesDir(null);
+        return new File(ext != null ? ext : ctx.getFilesDir(), "Logs");
+    }
+
+    /** Logs were in files/logs before they moved out: take them along once. */
+    private static void moveOldLogs(Context ctx) {
+        File old = new File(ctx.getFilesDir(), "logs"), dir = dir(ctx);
+        if (old.equals(dir)) return;
+        File[] files = old.listFiles();
+        if (files == null) return;
+        //noinspection ResultOfMethodCallIgnored
+        dir.mkdirs();
+        for (File f : files) {
+            if (f.getName().equals("pad-debug")) continue;  // a debug flag, not a log
+            File to = new File(dir, f.getName());
+            if (!to.exists()) //noinspection ResultOfMethodCallIgnored
+                f.renameTo(to);
+        }
+        //noinspection ResultOfMethodCallIgnored
+        old.delete();
     }
 
     private static File marker(Context ctx) {
@@ -48,7 +68,9 @@ final class Logs {
     static void installCrashHandler(Context ctx) {
         if (sInstalled) return;
         sInstalled = true;
-        final File dir = dir(ctx.getApplicationContext());
+        ctx = ctx.getApplicationContext();
+        moveOldLogs(ctx);
+        final File dir = dir(ctx);
         final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
             try {
