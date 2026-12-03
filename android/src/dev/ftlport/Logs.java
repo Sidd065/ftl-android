@@ -50,8 +50,16 @@ final class Logs {
         for (File f : files) {
             if (f.getName().equals("pad-debug")) continue;  // a debug flag, not a log
             File to = new File(dir, f.getName());
-            if (!to.exists()) //noinspection ResultOfMethodCallIgnored
-                f.renameTo(to);
+            // Shared storage is another file system, where a rename fails: copy instead
+            if (!to.exists() && !f.renameTo(to)) {
+                try {
+                    GameData.copy(f, to);
+                } catch (IOException e) {
+                    continue;
+                }
+            }
+            //noinspection ResultOfMethodCallIgnored
+            f.delete();
         }
         //noinspection ResultOfMethodCallIgnored
         old.delete();

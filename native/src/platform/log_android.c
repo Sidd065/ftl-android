@@ -1,5 +1,5 @@
 // Session logs players can send without adb: every log line also goes to
-// <files>/logs/session-<date>.txt (the newest few sessions are kept), and the
+// Logs/session-<date>.txt in shared storage (the newest few sessions are kept), and the
 // crash handler leaves a marker so the app can offer the log on the next start.
 #include <dirent.h>
 #include <fcntl.h>
@@ -54,7 +54,7 @@ static void prune(const char *dir, int keep) {
 
 void port_log_open(const char *dir) {
     if (g_fd >= 0 || !dir || !*dir) return;
-    mkdir(dir, 0700);
+    mkdir(dir, 0770);  // in shared storage: adb and a computer read the logs there
     prune(dir, KEEP_SESSIONS - 1);
     time_t t = time(NULL);
     struct tm tm;
@@ -63,7 +63,7 @@ void port_log_open(const char *dir) {
     strftime(name, sizeof name, "session-%Y%m%d-%H%M%S.txt", &tm);
     snprintf(path, sizeof path, "%s/%s", dir, name);
     snprintf(g_crash_path, sizeof g_crash_path, "%s/crashed", dir);
-    g_fd = open(path, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0600);
+    g_fd = open(path, O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC, 0660);
     char model[PROP_VALUE_MAX] = "", maker[PROP_VALUE_MAX] = "", release[PROP_VALUE_MAX] = "";
     __system_property_get("ro.product.manufacturer", maker);
     __system_property_get("ro.product.model", model);
