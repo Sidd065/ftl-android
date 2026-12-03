@@ -25,7 +25,6 @@ final class GameData {
     private static final String TAG = "FTLPort";
     private static final String DIR = "Game Data";
     private static final String NAME = "ftl.dat";
-    private static final String PREVIOUS = "ftl.dat.previous";
     private static final String STATE = "game-data.txt";
     private static final String K_OUT = "out", K_GAME = "game";
 
@@ -43,10 +42,6 @@ final class GameData {
 
     private static File gameFile(Context ctx) {
         return new File(Importer.gameDir(ctx), NAME);
-    }
-
-    private static File previousFile(Context ctx) {
-        return new File(Importer.gameDir(ctx), PREVIOUS);
     }
 
     private static File stateFile(Context ctx) {
@@ -75,13 +70,10 @@ final class GameData {
                 copy(game, ext);
                 Log.i(TAG, "game data: copied ftl.dat to " + ext);
             } else if (!out.equals(state.getProperty(K_OUT))) {
-                // Another app replaced it: the game gets that one, and the file
-                // it had before stays next to it as the way back.
-                File prev = previousFile(ctx);
-                //noinspection ResultOfMethodCallIgnored
-                prev.delete();
-                copy(game, prev);
-                copy(ext, game);
+                // Another app replaced it: the game gets that one, set up as mods
+                // applied here are (with Hyperspace when it has it), and the
+                // original stays as the way back.
+                Mods.install(ctx, ext);
                 Log.i(TAG, "game data: using the ftl.dat from " + ext);
             } else if (!own.equals(state.getProperty(K_GAME))) {
                 copy(game, ext);
@@ -104,17 +96,7 @@ final class GameData {
         File game = gameFile(ctx);
         if (!game.isFile()) throw new IOException(ctx.getString(R.string.set_data_missing));
         boolean changed = Mods.activeIndex(ctx) != null;
-        if (changed) {
-            Mods.turnOff(ctx);  // the original ftl.dat back, and no overlay
-        } else {
-            File prev = previousFile(ctx);
-            if (prev.isFile()) {
-                copy(prev, game);
-                //noinspection ResultOfMethodCallIgnored
-                prev.delete();
-                changed = true;
-            }
-        }
+        if (changed) Mods.turnOff(ctx);  // the original ftl.dat back, and no overlay
         //noinspection ResultOfMethodCallIgnored
         dir(ctx).mkdirs();
         copy(game, file(ctx));

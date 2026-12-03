@@ -113,9 +113,11 @@ The game reads `files/game/ftl.dat`, but the copy in `Android/data/<pkg>/files/G
 Data/ftl.dat` is the one players can reach from outside (the iOS version does
 the same with `Documents/Game Data`, where the Files app shows it). On every
 start `GameData.prepare` compares both files with the sizes and times kept in
-`files/game-data.txt`: a copy replaced from outside replaces the game's own
-(the file it had before stays as `ftl.dat.previous`), and a game file that mods
-or an import changed is copied out. Settings' **Use the app's ftl.dat** puts
+`files/game-data.txt`: a copy replaced from outside replaces the game's own,
+set up by `Mods.install` the way applied mods are (the original kept as
+`ftl.dat.vanilla`, the overlay made, and Hyperspace loaded when the file has
+its `data/hyperspace.xml`), and a game file that mods or an import changed is
+copied out. Settings' **Use the app's ftl.dat** puts
 `ftl.dat.vanilla` back, turning mods off, so a broken copy can be undone.
 `Mods.turnOff` copies `ftl.dat.vanilla` instead of moving it, so it stays for
 that.

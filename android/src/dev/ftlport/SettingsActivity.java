@@ -164,7 +164,8 @@ public class SettingsActivity extends Activity {
         super.onResume();
         mUndo.setVisibility(SaveTransfer.canUndo(this) ? View.VISIBLE : View.GONE);
         int mods = Mods.applied(this).size();
-        mModsDesc.setText(mods > 0 ? getResources().getQuantityString(R.plurals.mods_status_on, mods, mods)
+        mModsDesc.setText(Mods.fromGameData(this) ? getString(R.string.mods_status_game_data)
+                : mods > 0 ? getResources().getQuantityString(R.plurals.mods_status_on, mods, mods)
                 : getString(R.string.set_mods_desc));
     }
 

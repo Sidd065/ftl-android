@@ -91,6 +91,8 @@
     <string name="mods_none">No mods added yet.</string>
     <string name="mods_status_off">Playing without mods.</string>
     <string name="mods_status_pending">Playing without mods. Apply to use the ticked ones.</string>
+    <string name="mods_status_game_data">Playing with the ftl.dat from Game Data.</string>
+    <string name="mods_status_game_data_pending">Playing with the ftl.dat from Game Data. Apply to use the ticked mods instead.</string>
     <plurals name="mods_status_on">
         <item quantity="one">%1$d mod in use.</item>
         <item quantity="other">%1$d mods in use.</item>

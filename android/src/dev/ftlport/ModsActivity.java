@@ -236,11 +236,13 @@ public class ModsActivity extends Activity {
             if (m.on && m.changed && mApplied.contains(m.file)) changed = true;
         }
         boolean pending = !mApplied.equals(wanted()) || changed;
-        if (mApplied.isEmpty()) mStatus.setText(pending ? R.string.mods_status_pending : R.string.mods_status_off);
+        boolean gameData = Mods.fromGameData(this);
+        if (gameData) mStatus.setText(pending ? R.string.mods_status_game_data_pending : R.string.mods_status_game_data);
+        else if (mApplied.isEmpty()) mStatus.setText(pending ? R.string.mods_status_pending : R.string.mods_status_off);
         else mStatus.setText(getResources().getQuantityString(
                 pending ? R.plurals.mods_status_on_pending : R.plurals.mods_status_on, mApplied.size(), mApplied.size()));
         mApply.setEnabled(!busy && pending);
-        mOff.setEnabled(!busy && !mApplied.isEmpty());
+        mOff.setEnabled(!busy && (!mApplied.isEmpty() || gameData));
         mAdd.setEnabled(!busy);
 
         Uri folder = Mods.folder(this);

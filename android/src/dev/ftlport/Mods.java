@@ -153,6 +153,14 @@ final class Mods {
         return hs;
     }
 
+    // In the build when the game's ftl.dat came from Game Data instead of these mods
+    private static final String FROM_GAME_DATA = "from-game-data";
+
+    /** The game's ftl.dat is one another app put in Game Data (see install). */
+    static boolean fromGameData(Context ctx) {
+        return activeIndex(ctx) != null && new File(buildDir(ctx), FROM_GAME_DATA).isFile();
+    }
+
     /** The applied mods, in order (empty when none). */
     static List<String> applied(Context ctx) {
         List<String> out = new ArrayList<>();
@@ -758,6 +766,36 @@ final class Mods {
         List<Mod> all = load(ctx);  // the copies in use are now the latest
         for (Mod m : all) m.changed = false;
         save(ctx, all);
+    }
+
+    /**
+     * Puts an ftl.dat from Game Data (say one patched with ftlman on a PC) in place
+     * as apply does with the mods it patches in: the original stays as
+     * ftl.dat.vanilla for turnOff, and the overlay and the Hyperspace check are
+     * made for the new file.
+     */
+    static void install(Context ctx, File from) throws IOException {
+        File vanilla = vanilla(ctx);
+        boolean swapped = false;
+        try {
+            if (!vanilla.isFile()) GameData.copy(dat(ctx), vanilla);  // first time: keep the original
+            writeOverlay(ctx, from, new ArrayList<>());
+            File next = new File(dir(ctx), "build.tmp");
+            writeAtomically(new File(next, FROM_GAME_DATA), new byte[0]);
+            GameData.copy(from, dat(ctx));
+            swapped = true;
+            File build = buildDir(ctx), old = new File(dir(ctx), "build.old");
+            deleteTree(old);
+            if (build.exists() && !build.renameTo(old)) throw new IOException("Couldn't replace the applied mods");
+            if (!next.renameTo(build)) throw new IOException("Couldn't use the ftl.dat from Game Data");
+            deleteTree(old);
+        } catch (IOException | RuntimeException e) {
+            if (swapped) turnOff(ctx);  // don't leave a patched ftl.dat without its overlay
+            throw e;
+        } finally {
+            deleteTree(new File(dir(ctx), "build.tmp"));
+        }
+        markChanged(ctx);
     }
 
     private static void copy(File from, File to) throws IOException {
