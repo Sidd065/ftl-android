@@ -52,7 +52,7 @@
     <string name="set_reimport_confirm">This removes the imported game files and restarts the app at the import screen. Saves are kept.</string>
     <string name="set_reimport_yes">Remove and restart</string>
     <string name="set_data">Game data</string>
-    <string name="set_data_desc">The game\'s data file and its logs are also in shared storage, where other apps, a computer and adb can reach them: Android/data/dev.ftlport/files, in Game Data and Logs. If you replace ftl.dat there, FTL uses it the next time it starts; when mods or an import change the game\'s own file, FTL copies it out again.</string>
+    <string name="set_data_desc">The game\'s data file and its logs are also in shared storage, where other apps, a computer and adb can reach them: Android/data/dev.ftlport/files, in Game Data and Logs. Apps also find them in the system\'s file picker, under FTL. If you replace ftl.dat there, FTL uses it the next time it starts; when mods or an import change the game\'s own file, FTL copies it out again.</string>
     <string name="set_data_size">ftl.dat in Game Data: %1$s</string>
     <string name="set_data_none">ftl.dat is not in Game Data yet: FTL copies it there the next time it starts.</string>
     <string name="set_data_reset">Use the app\'s ftl.dat</string>

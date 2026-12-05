@@ -88,6 +88,15 @@ final class GameData {
     }
 
     /**
+     * Whether another app replaced the copy in Game Data since the last sync: the
+     * game, if it runs, has the old data loaded.
+     */
+    static boolean replacedOutside(Context ctx) {
+        String out = stat(file(ctx));
+        return out != null && gameFile(ctx).isFile() && !out.equals(loadState(ctx).getProperty(K_OUT));
+    }
+
+    /**
      * Settings: the game's own ftl.dat again. With mods applied that's the one
      * they were built from, so they're turned off. Returns whether the game's
      * file changed, which the caller must restart for.

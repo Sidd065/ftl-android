@@ -99,14 +99,34 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
         Updater.check(this);
     }
 
-    // The .ipa someone opened with FTL (passed on by ModsActivity).
+    // The .ipa someone opened with FTL (passed on by ModsActivity); not the game's
+    // own address (ftl-android://), which only starts it.
     private static Uri incomingGame(Intent i) {
-        return i != null && Intent.ACTION_VIEW.equals(i.getAction()) ? i.getData() : null;
+        if (i == null || !Intent.ACTION_VIEW.equals(i.getAction()) || i.getData() == null) return null;
+        return GAME_SCHEME.equals(i.getData().getScheme()) ? null : i.getData();
+    }
+
+    static final String GAME_SCHEME = "ftl-android";
+
+    // Back in front while the game runs (its address, the launcher, the recent apps)
+    // after another app replaced ftl.dat in Game Data: the game has the old data
+    // loaded, so it starts over. Asked in onResume too: an intent equal to the one
+    // that started the task only brings it to the front, without onNewIntent.
+    private boolean startOverForNewData() {
+        if (!sNativeStarted || !GameData.replacedOutside(this)) return false;
+        android.util.Log.i("FTLPort", "game data: a new ftl.dat came in while the game ran; starting over");
+        Intent i = new Intent(this, GameActivity.class);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(i);
+        finishAffinity();
+        android.os.Process.killProcess(android.os.Process.myPid());
+        return true;
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (startOverForNewData()) return;
         Uri game = incomingGame(intent);
         if (game != null && mSurface == null && mPickArchive != null && mPickArchive.isEnabled()) runImport(false, game);
     }
@@ -697,6 +717,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
     @Override
     protected void onResume() {
         super.onResume();
+        if (startOverForNewData()) return;
         // Before the game has started too: on a cold start this runs first, and scanPads
         // waits for the game (surfaceChanged scans once it's up).
         android.hardware.input.InputManager im = getSystemService(android.hardware.input.InputManager.class);
