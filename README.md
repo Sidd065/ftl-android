@@ -92,10 +92,12 @@ The game's data file and its logs are in shared storage too, in
 `Android/data/dev.ftlport/files`: `Game Data/ftl.dat` and `Logs`. Other apps, a
 computer and adb can read them, and another `ftl.dat` (say one patched with
 ftlman on a PC) replaces the copy in `Game Data`: FTL uses it the next time it
-starts, and copies the game's own file out again when mods or an import change
-it. **Use the app's ftl.dat** in settings goes back, turning mods off if they
-were applied. A file manager shows that folder on Android 10 and older; on newer
-versions, use a computer or adb.
+starts (a running game starts over when you go back to it), and copies the
+game's own file out again when mods or an import change it. If the new file
+can't be used, FTL says why and keeps its own. **Use the app's ftl.dat** in
+settings goes back, turning mods off if they were applied. A file manager shows
+that folder on Android 10 and older. On newer versions, apps that use the
+system's file picker find it there under FTL; otherwise use a computer or adb.
 
 ## Mods
 

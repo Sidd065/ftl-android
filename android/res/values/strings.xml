@@ -59,6 +59,8 @@
     <string name="set_data_reset_confirm">This puts the game\'s own ftl.dat back in Game Data, undoing changes other apps made to it. If mods are applied, they are turned off and FTL restarts.</string>
     <string name="set_data_reset_done">The app\'s ftl.dat is back in Game Data.</string>
     <string name="set_data_missing">The game files are not imported.</string>
+    <string name="data_unusable_title">The new ftl.dat can\'t be used</string>
+    <string name="data_unusable">FTL couldn\'t use the ftl.dat in Game Data (%1$s), so the game runs with the one it had. To try again, put another copy there. Use the app\'s ftl.dat in settings puts the game\'s own copy back.</string>
     <string name="set_haptics">Vibration</string>
     <string name="set_haptics_desc">A short buzz when the magnifier appears, when a two-finger tap pauses, and on a right click for a mod. Follows the system\'s touch feedback setting.</string>
     <string name="set_saves">Saves</string>

@@ -424,7 +424,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
             //noinspection ResultOfMethodCallIgnored
             cache.mkdirs();
             OldSaves.repair(this);
-            GameData.prepare(this);  // an ftl.dat replaced in Game Data, or one mods changed
+            String unusable = GameData.prepare(this);  // an ftl.dat replaced in Game Data, or one mods changed
             boolean crashed = Logs.crashedLastTime(this);
             Logs.clearCrashFlag(this);
             File mods = Mods.activeIndex(this);
@@ -444,6 +444,7 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
             scanPads();
             if (crashed) mMain.postDelayed(this::offerCrashLogs, 1500);
             else if (Importer.isOtherBuild(this)) mMain.postDelayed(this::noteOtherBuild, 1500);
+            if (unusable != null) mMain.postDelayed(() -> noteUnusableData(unusable), 1500);
         }
         // The game runs at 60 fps; let 90/120 Hz panels drop to 60 Hz while it's on screen.
         if (Build.VERSION.SDK_INT >= 30) {
@@ -916,6 +917,17 @@ public class GameActivity extends Activity implements SurfaceHolder.Callback {
         showDialog(new AlertDialog.Builder(this)
                 .setTitle(R.string.other_build_title)
                 .setMessage(getString(R.string.other_build_body, Importer.describeCopy(this)))
+                .setPositiveButton(android.R.string.ok, null)
+                .setOnDismissListener(dlg -> enterImmersive())
+                .create());
+    }
+
+    // Another app put an ftl.dat in Game Data that couldn't be set up: the game runs with its own.
+    private void noteUnusableData(String why) {
+        if (isFinishing()) return;
+        showDialog(new AlertDialog.Builder(this)
+                .setTitle(R.string.data_unusable_title)
+                .setMessage(getString(R.string.data_unusable, why))
                 .setPositiveButton(android.R.string.ok, null)
                 .setOnDismissListener(dlg -> enterImmersive())
                 .create());

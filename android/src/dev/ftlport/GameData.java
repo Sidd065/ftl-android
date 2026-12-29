@@ -56,14 +56,16 @@ final class GameData {
     /**
      * Before the game starts: picks up an ftl.dat another app put in Game Data,
      * or copies out one that mods or an import changed. Called from
-     * GameActivity, on the thread that starts the game.
+     * GameActivity, on the thread that starts the game. Returns why an ftl.dat
+     * from Game Data couldn't be used, or null.
      */
-    static void prepare(Context ctx) {
+    static String prepare(Context ctx) {
         File ext = file(ctx), game = gameFile(ctx);
-        if (!game.isFile()) return;
+        if (!game.isFile()) return null;
         //noinspection ResultOfMethodCallIgnored
         dir(ctx).mkdirs();
         Properties state = loadState(ctx);
+        String unusable = null;
         try {
             String out = stat(ext), own = stat(game);
             if (out == null) {
@@ -73,18 +75,26 @@ final class GameData {
                 // Another app replaced it: the game gets that one, set up as mods
                 // applied here are (with Hyperspace when it has it), and the
                 // original stays as the way back.
-                Mods.install(ctx, ext);
-                Log.i(TAG, "game data: using the ftl.dat from " + ext);
+                try {
+                    Mods.install(ctx, ext);
+                    Log.i(TAG, "game data: using the ftl.dat from " + ext);
+                } catch (IOException | RuntimeException e) {
+                    // The game keeps its own. The state below still takes this file in,
+                    // or every return to the game would start it over to try it again.
+                    Log.e(TAG, "game data: couldn't use the ftl.dat from " + ext, e);
+                    unusable = e.getMessage() != null ? e.getMessage() : e.toString();
+                }
             } else if (!own.equals(state.getProperty(K_GAME))) {
                 copy(game, ext);
                 Log.i(TAG, "game data: copied the changed ftl.dat out");
             } else {
-                return;
+                return null;
             }
             saveState(ctx);
         } catch (IOException e) {
             Log.e(TAG, "game data: " + e.getMessage());
         }
+        return unusable;
     }
 
     /**

@@ -128,6 +128,14 @@ copied out. Settings' **Use the app's ftl.dat** puts
 `Mods.turnOff` copies `ftl.dat.vanilla` instead of moving it, so it stays for
 that.
 
+From Android 11 other apps can't open `Android/data`, so `GameDataProvider`
+shows Game Data and Logs in the system's file picker as FTL. When the game is
+brought back after another app replaced `ftl.dat` (from the launcher, the recent
+apps or the `ftl-android://` address), `GameActivity` starts it over so that
+`prepare` picks the file up. A file `Mods.install` can't set up is still written
+to `game-data.txt`, or every return to the game would start it over again; the
+game says once why it wasn't used.
+
 Session logs are written to `Android/data/<pkg>/files/Logs` (`Logs.dir`), where
 they can be read while the game runs; logs from `files/logs` move there once.
 
