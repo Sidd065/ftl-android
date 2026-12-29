@@ -170,6 +170,8 @@ final class SaveTransfer {
         if (n.endsWith(".ini")) return n.startsWith("settings") ? SETTINGS : null;
         if (!n.endsWith(".sav")) return null;
         int format = data.length >= 4 ? le32(data, 0) : -1;
+        // a second download of the same file, "hs_mv_prof (1).sav", is still that save
+        name = name.replaceFirst(" ?\\(\\d+\\)(?=\\.sav$)", "");
         if (isModSave(name) && name.matches("[A-Za-z0-9_.-]+")) {
             // Hyperspace's own name says which mod and which save it is
             if (name.endsWith("_continue.sav") && format != RUN_FORMAT) throw new IOException(ctx.getString(R.string.saves_bad_format, name));
