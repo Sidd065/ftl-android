@@ -257,6 +257,13 @@ final class Mods {
         }
     }
 
+    /** The picked file holds saves (a .sav, or a zip of them like Export saves makes), not a mod. */
+    static final class SavesException extends IOException {
+        SavesException(String msg) {
+            super(msg);
+        }
+    }
+
     /** A mod made for Hyperspace, which can't work here. */
     static final class HyperspaceException extends IOException {
         HyperspaceException(String msg) {
@@ -319,6 +326,7 @@ final class Mods {
             }
             if (inner.isEmpty()) {
                 if (isGame(z)) throw new GameArchiveException(ctx.getString(R.string.mods_is_game, name));
+                if (hasSaves(z)) throw new SavesException(ctx.getString(R.string.mods_is_saves, name));
                 throw new IOException(ctx.getString(R.string.mods_not_a_mod, name));
             }
             for (ZipEntry e : inner) {
@@ -358,6 +366,7 @@ final class Mods {
         try {
             z = new ZipFile(f);
         } catch (IOException e) {
+            if (SaveTransfer.isSaveName(name)) throw new SavesException(ctx.getString(R.string.mods_is_saves, name));
             throw new IOException(ctx.getString(R.string.mods_not_a_mod, name));
         }
         if (needsHyperspace(z) && SettingsActivity.hyperspaceLib(ctx) == null) {
@@ -377,6 +386,16 @@ final class Mods {
             String n = clean(en.nextElement().getName()).toLowerCase(Locale.ROOT);
             if (n.endsWith("data/hyperspace.xml") || n.contains("data/hyperspace.xml.")
                     || n.endsWith("data/hyperspace.append.xml")) return true;
+        }
+        return false;
+    }
+
+    private static boolean hasSaves(ZipFile z) {
+        for (Enumeration<? extends ZipEntry> en = z.entries(); en.hasMoreElements(); ) {
+            ZipEntry e = en.nextElement();
+            String n = clean(e.getName());
+            if (!e.isDirectory() && !n.toLowerCase(Locale.ROOT).contains("__macosx") && SaveTransfer.isSaveName(n))
+                return true;
         }
         return false;
     }

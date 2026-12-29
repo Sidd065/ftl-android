@@ -25,7 +25,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
@@ -33,8 +32,9 @@ import java.util.concurrent.Executors;
 
 /**
  * Adding, ordering and switching on mods, then applying them (see Mods).
- * Also where "Open with FTL" (and sharing a file to FTL) lands: a downloaded
- * mod goes straight into the list, ready to apply. With a mods folder, the
+ * Also where "Open with FTL" (and sharing files to FTL) lands: a downloaded
+ * mod goes straight into the list, ready to apply, and saves (a .sav, or a
+ * zip made with Export saves) are offered for import. With a mods folder, the
  * list follows the files in it whenever this screen comes up.
  */
 public class ModsActivity extends Activity {
@@ -176,14 +176,27 @@ public class ModsActivity extends Activity {
         handleIncoming(intent);
     }
 
-    // A file opened with FTL (VIEW) or shared to it (SEND).
+    // Files opened with FTL (VIEW) or shared to it (SEND, SEND_MULTIPLE).
     private void handleIncoming(Intent intent) {
-        Uri uri = null;
-        if (Intent.ACTION_VIEW.equals(intent.getAction())) uri = intent.getData();
-        else if (Intent.ACTION_SEND.equals(intent.getAction())) uri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
-        if (uri == null) return;
-        if (Mods.isIpa(this, uri)) importGame(uri);
-        else add(Collections.singletonList(uri));
+        List<Uri> uris = new ArrayList<>();
+        String action = intent.getAction();
+        if (Intent.ACTION_VIEW.equals(action) && intent.getData() != null) {
+            uris.add(intent.getData());
+        } else if (Intent.ACTION_SEND.equals(action)) {
+            Uri u = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+            if (u != null) uris.add(u);
+        } else if (Intent.ACTION_SEND_MULTIPLE.equals(action)) {
+            List<Uri> shared = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
+            if (shared != null)
+                for (Uri u : shared)
+                    if (u != null) uris.add(u);
+        }
+        for (Uri u : uris)
+            if (Mods.isIpa(this, u)) {
+                importGame(u);
+                return;
+            }
+        if (!uris.isEmpty()) add(uris, true);
     }
 
     // The game itself rather than a mod: hand it to the import screen.
@@ -391,7 +404,7 @@ public class ModsActivity extends Activity {
         if (clip != null)
             for (int i = 0; i < clip.getItemCount(); i++) uris.add(clip.getItemAt(i).getUri());
         else if (data.getData() != null) uris.add(data.getData());
-        add(uris);
+        add(uris, false);
     }
 
     private void useFolder(Uri tree) {
@@ -433,10 +446,13 @@ public class ModsActivity extends Activity {
     private static final class Outcome {
         final List<String> added = new ArrayList<>(), updated = new ArrayList<>();
         final StringBuilder errors = new StringBuilder();
+        final List<Uri> saves = new ArrayList<>();
         Uri game;
     }
 
-    private void add(List<Uri> uris) {
+    // opened: the files came from another app, which this screen goes back to
+    // once there's nothing left to show here.
+    private void add(List<Uri> uris, boolean opened) {
         job(true, () -> {
             Outcome o = new Outcome();
             for (Uri u : uris) {
@@ -446,6 +462,8 @@ public class ModsActivity extends Activity {
                     o.updated.addAll(a.updated);
                 } catch (Mods.GameArchiveException e) {
                     o.game = u;
+                } catch (Mods.SavesException e) {
+                    o.saves.add(u);
                 } catch (Exception e) {
                     o.errors.append(e.getMessage()).append('\n');
                 }
@@ -460,6 +478,8 @@ public class ModsActivity extends Activity {
                 importGame(o.game);
                 return;
             }
+            if (!o.saves.isEmpty())
+                importSaves(o.saves, opened && o.added.isEmpty() && o.updated.isEmpty() && o.errors.length() == 0);
             StringBuilder msg = new StringBuilder();
             if (o.added.size() == 1) msg.append(getString(R.string.mods_added_one, o.added.get(0)));
             else if (o.added.size() > 1) msg.append(getString(R.string.mods_added_many, o.added.size()));
@@ -473,6 +493,31 @@ public class ModsActivity extends Activity {
             } else if (msg.length() > 0) {
                 android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show();
             }
+        });
+    }
+
+    // Saves rather than mods: imported as settings does it, after asking.
+    // close: nothing else to show here, so the screen closes once it's done.
+    private void importSaves(List<Uri> uris, boolean close) {
+        Runnable leave = () -> {
+            if (close) finish();
+        };
+        job(true, () -> SaveTransfer.read(this, uris), (files, e) -> {
+            if (isFinishing()) return;
+            if (e != null) {
+                error(message(e), leave);
+                return;
+            }
+            SettingsActivity.importDialog(this, files, () -> job(true, () -> {
+                SaveTransfer.install(this, files);
+                return null;
+            }, (r, err) -> {
+                if (err != null) error(message(err), leave);
+                else restart();
+            }))
+                    .setNegativeButton(android.R.string.cancel, (d, w) -> leave.run())
+                    .setOnCancelListener(d -> leave.run())
+                    .show();
         });
     }
 
@@ -574,8 +619,13 @@ public class ModsActivity extends Activity {
     }
 
     private void error(String msg) {
+        error(msg, null);
+    }
+
+    private void error(String msg, Runnable then) {
         if (isDestroyed()) return;
-        new AlertDialog.Builder(this).setMessage(msg).setPositiveButton(android.R.string.ok, null).show();
+        new AlertDialog.Builder(this).setMessage(msg).setPositiveButton(android.R.string.ok, null)
+                .setOnDismissListener(then != null ? d -> then.run() : null).show();
     }
 
     private static String message(Exception e) {

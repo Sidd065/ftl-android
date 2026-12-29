@@ -89,6 +89,12 @@ size or modification time changed. Mods whose files are gone leave the list,
 and a file that isn't a mod stays in it with the reason. A copy replaced since
 mods were last applied is marked, so the screen offers to apply again.
 
+Opened or shared files that turn out to be the game (an `.ipa`) or saves aren't
+added. `Mods.add` throws `GameArchiveException` or `SavesException` for them,
+and the Mods screen passes the game to the importer and the saves to
+`SaveTransfer`. Saves are a `.sav` or `settings.ini`, or a zip of them like
+Export saves makes. The import asks first, as **Import saves** in settings does.
+
 The iPad build needs some help with what mods add:
 
 - It was built without its PNG reader, since its own art is all `.tex`

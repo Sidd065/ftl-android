@@ -79,6 +79,15 @@ Long-press the app icon for settings: the magnifier, zoom, text size, vibration,
 game controller and graphics. That's also where you export and import saves (to
 keep a backup or move to another phone), save logs, and manage mods.
 
+Saves can also be opened with FTL: tap a `.sav` file (or a zip made with
+**Export saves**) in a file manager or a chat app and open it with FTL, or share
+several to FTL at once. FTL shows what they hold and asks before replacing your
+saves, which it backs up first. On a PC they're in
+`Documents/My Games/FasterThanLight` (Windows),
+`~/Library/Application Support/FasterThanLight` (Mac) or
+`~/.local/share/FasterThanLight` (Linux). With Hyperspace, each mod has saves of
+its own there, like `hs_mv_prof.sav` and `hs_mv_continue.sav` for Multiverse.
+
 The game's data file and its logs are in shared storage too, in
 `Android/data/dev.ftlport/files`: `Game Data/ftl.dat` and `Logs`. Other apps, a
 computer and adb can read them, and another `ftl.dat` (say one patched with

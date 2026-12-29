@@ -132,6 +132,7 @@
     <string name="hs_build_body">The applied mods need Hyperspace, which only runs on FTL for iPad 1.6.21, the version on the App Store now. %1$s\n\nPlay without the mods, or import version 1.6.21 with Import game files again in settings.</string>
     <string name="hs_build_play">Play without mods</string>
     <string name="mods_is_game">%1$s is the game itself, not a mod.</string>
+    <string name="mods_is_saves">%1$s holds FTL saves, not a mod. To use them, open the file with FTL or use Import saves in settings.</string>
     <string name="mods_game_already">That\'s the game itself, not a mod, and FTL is already imported. To import it again, use Import game files again in settings.</string>
     <string name="mods_added_one">Added %1$s. Tap Apply and restart to use it.</string>
     <string name="mods_added_many">Added %1$d mods. Tap Apply and restart to use the ticked ones.</string>

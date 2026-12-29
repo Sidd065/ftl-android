@@ -309,13 +309,17 @@ public class SettingsActivity extends Activity {
     }
 
     private void confirmImport(Map<String, byte[]> files) {
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.saves_confirm_title)
-                .setMessage(getString(R.string.saves_confirm, SaveTransfer.describe(this, files)))
-                .setPositiveButton(R.string.saves_replace,
-                        (d, w) -> background(() -> SaveTransfer.install(this, files), this::restart))
+        importDialog(this, files, () -> background(() -> SaveTransfer.install(this, files), this::restart))
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    // Asks before saves are replaced; also for saves opened with FTL (ModsActivity).
+    static AlertDialog.Builder importDialog(Activity a, Map<String, byte[]> files, Runnable replace) {
+        return new AlertDialog.Builder(a)
+                .setTitle(R.string.saves_confirm_title)
+                .setMessage(a.getString(R.string.saves_confirm, SaveTransfer.describe(a, files)))
+                .setPositiveButton(R.string.saves_replace, (d, w) -> replace.run());
     }
 
     private void confirmUndo() {

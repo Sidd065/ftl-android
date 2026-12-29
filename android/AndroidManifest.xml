@@ -49,9 +49,10 @@
             android:theme="@style/SettingsTheme"
             android:launchMode="singleTop"
             android:taskAffinity="dev.ftlport.settings">
-            <!-- "Open with FTL" for downloaded mods (.ftl has no type of its own,
-                 so browsers and file managers call it octet-stream), and sharing
-                 one to FTL. ModsActivity checks what the file really is. -->
+            <!-- "Open with FTL" for downloaded mods (.ftl and .sav have no type of
+                 their own, so browsers and file managers call them octet-stream),
+                 and sharing files to FTL. ModsActivity checks what each file
+                 really is: a mod, the game, or saves to import. -->
             <intent-filter android:label="@string/app_name">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -63,6 +64,7 @@
             </intent-filter>
             <intent-filter android:label="@string/app_name">
                 <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/octet-stream" />
                 <data android:mimeType="application/zip" />

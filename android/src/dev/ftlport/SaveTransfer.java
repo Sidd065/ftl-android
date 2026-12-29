@@ -66,6 +66,12 @@ final class SaveTransfer {
         return name.startsWith("hs_") && name.endsWith(".sav");
     }
 
+    /** A file name the import takes (in a zip too): a save, or the game's settings. */
+    static boolean isSaveName(String name) {
+        String n = name.substring(name.lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
+        return n.endsWith(".sav") || n.startsWith("settings") && n.endsWith(".ini");
+    }
+
     private static boolean isRun(String name) {
         return name.equals(RUN) || (isModSave(name) && name.endsWith("_continue.sav"));
     }
